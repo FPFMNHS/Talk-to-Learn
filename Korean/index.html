@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="modern_talk_to_learn.css">
+    <title>Talk to Learn - Korean Conversation Game</title>
+</head>
+<body>
+    <!-- Mascot -->
+    <div class="mascot" id="mascot" title="Your Korean buddy">🐧</div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🗣️ Talk to Learn</h1>
+            <p>Master Korean Conversation Through Games</p>
+        </div>
+
+        <div class="game-stats">
+            <div class="stat-card">
+                <span class="stat-number" id="totalScore">0</span>
+                <span>Total Score</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="streak">0</span>
+                <span>Current Streak</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="bestStreak">0</span>
+                <span>Best Streak</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="gamesPlayed">0</span>
+                <span>Games Played</span>
+            </div>
+        </div>
+        <!-- Achievements -->
+        <div class="badges-container" id="badgesContainer"></div>
+
+        <!-- Daily Challenge -->
+        <div class="daily-challenge" id="dailyChallenge"></div>
+
+        <!-- Landing Page -->
+        <div class="landing-page" id="landingPage">
+            <div class="welcome-card">
+                <div class="welcome-icon">🎓</div>
+                <h2>Welcome to Talk to Learn!</h2>
+                <p>Let's get started with your Korean learning journey</p>
+                
+                <div class="input-group">
+                    <label for="studentName">Your Name:</label>
+                    <input type="text" id="studentName" placeholder="Enter your full name" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="gradeLevel">Grade Level:</label>
+                    <select id="gradeLevel" required>
+                        <option value="">Select your grade</option>
+                        <option value="Grade 7">Grade 7</option>
+                        <option value="Grade 8">Grade 8</option>
+                        <option value="Grade 9">Grade 9</option>
+                        <option value="Grade 10">Grade 10</option>
+                        <option value="Grade 11">Grade 11</option>
+                        <option value="Grade 12">Grade 12</option>
+                    </select>
+                </div>
+                <!-- Optional Section field -->
+                <div class="input-group">
+                    <label for="studentSection">Section:</label>
+                    <input type="text" id="studentSection" placeholder="Enter your section (optional)">
+                </div>
+                
+                <button class="btn primary" onclick="enterGame()">Start Learning! 🚀</button>
+            </div>
+        </div>
+
+        <!-- Main Game Content -->
+        <div class="main-content" id="mainContent" style="display: none;">
+            <div class="player-info">
+                <div class="player-card">
+                    <span class="player-name" id="playerName"></span>
+                    <span class="player-grade" id="playerGrade"></span>
+                    <span class="player-section" id="playerSectionDisplay"></span>
+                </div>
+                <div class="score-controls">
+                    <button class="btn secondary" onclick="resetScores()">🔄 Reset Scores</button>
+                    <button class="btn" onclick="exportScores()">📊 Export Scores</button>
+                </div>
+            </div>
+
+            <div class="game-modes">
+                <div class="mode-card" onclick="selectGameMode('quiz')">
+                    <div class="mode-icon">🧠</div>
+                    <div class="mode-title">Translation Quiz</div>
+                    <div class="mode-description">Match Korean phrases with English meanings</div>
+                </div>
+                <div class="mode-card" onclick="selectGameMode('listening')">
+                    <div class="mode-icon">👂</div>
+                    <div class="mode-title">Listening Challenge</div>
+                    <div class="mode-description">Listen and identify the correct phrase</div>
+                </div>
+                <div class="mode-card" onclick="selectGameMode('speed')">
+                    <div class="mode-icon">⚡</div>
+                    <div class="mode-title">Speed Round</div>
+                    <div class="mode-description">Quick-fire questions in 15 seconds!</div>
+                </div>
+                <div class="mode-card" onclick="selectGameMode('roleplay')">
+                    <div class="mode-icon">🎭</div>
+                    <div class="mode-title">Role Play</div>
+                    <div class="mode-description">Choose the best response in a conversation!</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-area" id="gameArea">
+            <div class="question-card">
+                <div class="timer" id="timer"></div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+                <div class="question-text" id="questionText">Select a game mode to start!</div>
+                <div class="korean-display" id="koreanDisplay"></div>
+                <button class="speaker-btn" id="speakerBtn" onclick="playCurrentAudio()" style="display: none;">
+                    🔊
+                </button>
+            </div>
+            <div class="options-grid" id="optionsGrid"></div>
+            <!-- Pronunciation Practice -->
+            <div class="pronounce-controls" id="pronounceControls" style="display: none;">
+                <button class="pronounce-btn" id="recordBtn" onclick="recordPronunciation()">🎤 Record</button>
+                <button class="pronounce-btn" id="playbackBtn" onclick="playUserRecording()" style="display:none;">▶️ Listen</button>
+                <span id="recordingStatus"></span>
+                <audio id="userRecording" controls style="display:none;"></audio>
+            </div>
+            <!-- Role Play Scenario -->
+            <div class="roleplay-card" id="roleplayCard" style="display:none;">
+                <div class="roleplay-question" id="roleplayQuestion"></div>
+                <div class="roleplay-options" id="roleplayOptions"></div>
+            </div>
+            <div class="result-card" id="resultCard" style="display: none;"></div>
+            <div style="text-align: center;">
+                <button class="btn primary" id="startBtn" onclick="startGame()" style="display: none;">Start Game</button>
+                <button class="btn" id="nextBtn" onclick="nextQuestion()" style="display: none;">Next Question</button>
+                <button class="btn secondary" id="playAgainBtn" onclick="playAgain()" style="display: none;">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confetti Canvas -->
+    <canvas class="confetti" id="confettiCanvas"></canvas>
+
+    <div class="footer">
+        <p>Copyright 2025-2026</p>
+        <p class="school-name">Francisco P. Felix Memorial National High School</p>
+        <p class="program-name">Special Program in Foreign Language-Korean</p>
+    </div>
+
+    <script>
+        // --- DATA ---
+        const phrases = [
+            { english: "Hello / Good Morning", korean: "안녕하세요", romanization: "annyeonghaseyo", audioFile: "hello.mp3" },
+            { english: "Thank You", korean: "감사합니다", romanization: "gamsahamnida", audioFile: "thankyou.mp3" },
+            { english: "I am sorry", korean: "죄송합니다", romanization: "joesonghamnida", audioFile: "sorry.mp3" },
+            { english: "How have you been?", korean: "어떻게 지내셨어요?", romanization: "eotteoke jinaesyeosseoyo?", audioFile: "howhaveyoubeen.mp3" },
+            { english: "Long time no see!", korean: "오랜만이에요!", romanization: "oraenmanieyo!", audioFile: "longtimenosee.mp3" },
+            { english: "Goodbye (said by the person staying)", korean: "안녕히 가세요", romanization: "annyeonghi gaseyo", audioFile: "goodbye_staying.mp3" },
+            { english: "Goodbye (said by the person leaving)", korean: "안녕히 계세요", romanization: "annyeonghi gyeseyo", audioFile: "goodbye_leaving.mp3" },
+            { english: "You're welcome", korean: "천만에요", romanization: "cheonmaneyo", audioFile: "yourewelcome.mp3" },
+            { english: "It's okay / I'm okay", korean: "괜찮아요", romanization: "gwaenchanhayo", audioFile: "itsokay.mp3" },
+            { english: "No (strongly) I can't", korean: "안 돼요", romanization: "an dwaeyo", audioFile: "no_strongly.mp3" }
+        ];
+        // Role Play Scenarios
+        const scenarios = [
+            {
+                situation: "You meet your teacher in the morning.",
+                options: ["안녕하세요", "감사합니다", "죄송합니다", "오랜만이에요!"],
+                correct: "안녕하세요"
+            },
+            {
+                situation: "Your friend gives you a gift.",
+                options: ["감사합니다", "죄송합니다", "천만에요", "안녕히 가세요"],
+                correct: "감사합니다"
+            },
+            {
+                situation: "You accidentally bump into someone.",
+                options: ["죄송합니다", "안녕히 계세요", "괜찮아요", "오랜만이에요!"],
+                correct: "죄송합니다"
+            },
+            {
+                situation: "You haven't seen your friend for a year.",
+                options: ["오랜만이에요!", "감사합니다", "안 돼요", "천만에요"],
+                correct: "오랜만이에요!"
+            },
+            {
+                situation: "Someone says thank you to you.",
+                options: ["천만에요", "감사합니다", "안녕히 가세요", "괜찮아요"],
+                correct: "천만에요"
+            },
+            {
+                situation: "You must say goodbye as you leave.",
+                options: ["안녕히 계세요", "안녕히 가세요", "감사합니다", "오랜만이에요!"],
+                correct: "안녕히 계세요"
+            }
+        ];
+        // Achievements
+        const allBadges = [
+            { key: "firstGame", text: "First Game 🎉" },
+            { key: "5Streak", text: "Streak Master 🔥" },
+            { key: "100Score", text: "Century Club 💯" },
+            { key: "dailyChallenge", text: "Daily Champ 🌞" },
+            { key: "roleplayWin", text: "Role Play Star 🎭" }
+        ];
+
+        let gameState = {
+            mode: null,
+            currentQuestion: 0,
+            score: 0,
+            streak: 0,
+            bestStreak: parseInt(localStorage.getItem('bestStreak')) || 0,
+            totalScore: parseInt(localStorage.getItem('totalScore')) || 0,
+            gamesPlayed: parseInt(localStorage.getItem('gamesPlayed')) || 0,
+            questions: [],
+            timeLeft: 0,
+            timer: null,
+            currentPhrase: null,
+            playerName: '',
+            playerGrade: '',
+            playerSection: '',
+            badges: JSON.parse(localStorage.getItem('badges') || "[]"),
+            dailyDate: localStorage.getItem('dailyDate') || '',
+            dailyPhrase: localStorage.getItem('dailyPhrase') || ''
+        };
+
+        // --- MASCOT ---
+        function mascotSpeak(msg, duration=2000) {
+            const mascot = document.getElementById('mascot');
+            mascot.classList.add('speak');
+            mascot.title = msg;
+            setTimeout(() => {
+                mascot.classList.remove('speak');
+                mascot.title = "Your Korean buddy";
+            }, duration);
+        }
+
+        // --- BADGES ---
+        function showBadges() {
+            const container = document.getElementById('badgesContainer');
+            container.innerHTML = '';
+            gameState.badges.forEach(badge => {
+                const badgeObj = allBadges.find(b => b.key == badge);
+                if (badgeObj) {
+                    const span = document.createElement('span');
+                    span.className = 'badge';
+                    span.textContent = badgeObj.text;
+                    container.appendChild(span);
+                }
+            });
+        }
+        function unlockBadge(key) {
+            if (!gameState.badges.includes(key)) {
+                gameState.badges.push(key);
+                localStorage.setItem('badges', JSON.stringify(gameState.badges));
+                showBadges();
+                mascotSpeak("Achievement unlocked!");
+                showConfetti();
+            }
+        }
+
+        // --- CONFETTI ---
+        function showConfetti() {
+            const canvas = document.getElementById('confettiCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            let particles = [];
+            for(let i=0; i<50; i++){
+                particles.push({
+                    x: Math.random()*canvas.width,
+                    y: Math.random()*canvas.height/2,
+                    r: 6+Math.random()*8,
+                    c: `hsl(${Math.random()*360},80%,60%)`,
+                    vx: -2+Math.random()*4,
+                    vy: 2+Math.random()*3
+                });
+            }
+            let frames = 0;
+            function animate(){
+                ctx.clearRect(0,0,canvas.width,canvas.height);
+                particles.forEach(p=> {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+                    ctx.fillStyle = p.c;
+                    ctx.fill();
+                    p.x += p.vx;
+                    p.y += p.vy;
+                });
+                frames++;
+                if(frames<55){
+                    requestAnimationFrame(animate);
+                } else {
+                    ctx.clearRect(0,0,canvas.width,canvas.height);
+                }
+            }
+            animate();
+        }
+
+        // --- DAILY CHALLENGE ---
+        function showDailyChallenge() {
+            const dc = document.getElementById('dailyChallenge');
+            const today = new Date().toISOString().slice(0,10);
+            if (gameState.dailyDate !== today) {
+                // Pick new daily challenge
+                const phrase = phrases[Math.floor(Math.random()*phrases.length)];
+                gameState.dailyPhrase = phrase.korean;
+                gameState.dailyDate = today;
+                localStorage.setItem('dailyDate', today);
+                localStorage.setItem('dailyPhrase', phrase.korean);
+            }
+            dc.innerHTML = `<b>🌞 Daily Challenge:</b> Practice saying <span style="font-size:1.3rem;">${gameState.dailyPhrase}</span> <br>
+            <button class="pronounce-btn" onclick="showDailyPronounce()">Practice 🎤</button>`;
+        }
+        function showDailyPronounce() {
+            document.getElementById('gameArea').classList.add('active');
+            document.getElementById('questionText').textContent = 'Daily Pronunciation Practice';
+            document.getElementById('koreanDisplay').textContent = gameState.dailyPhrase;
+            document.getElementById('optionsGrid').innerHTML = '';
+            document.getElementById('speakerBtn').style.display = 'none';
+            document.getElementById('pronounceControls').style.display = 'block';
+            unlockBadge('dailyChallenge');
+        }
+
+        // --- PRONUNCIATION PRACTICE ---
+        let mediaRecorder, audioChunks = [];
+        function recordPronunciation() {
+            mascotSpeak("Recording...");
+            document.getElementById('recordingStatus').textContent = 'Recording...';
+            document.getElementById('playbackBtn').style.display = 'none';
+            audioChunks = [];
+            navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+                mediaRecorder = new MediaRecorder(stream);
+                mediaRecorder.start();
+                mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                mediaRecorder.onstop = () => {
+                    const audioBlob = new Blob(audioChunks);
+                    const url = URL.createObjectURL(audioBlob);
+                    const audio = document.getElementById('userRecording');
+                    audio.src = url;
+                    audio.style.display = 'block';
+                    document.getElementById('recordingStatus').textContent = 'Recording complete!';
+                    document.getElementById('playbackBtn').style.display = 'inline-block';
+                };
+                setTimeout(() => mediaRecorder.stop(), 2500); // Record for 2.5 seconds
+            });
+        }
+        function playUserRecording() {
+            document.getElementById('userRecording').play();
+            mascotSpeak("Listen and compare!", 1200);
+        }
+
+        // --- GAME LOGIC ---
+
+        // Always show the input page when the site loads
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStats();
+            showBadges();
+            showDailyChallenge();
+            document.getElementById('landingPage').style.display = 'block';
+            document.getElementById('mainContent').style.display = 'none';
+        });
+
+        function enterGame() {
+            const name = document.getElementById('studentName').value.trim();
+            const grade = document.getElementById('gradeLevel').value;
+            const section = document.getElementById('studentSection').value.trim();
+            if (!name || !grade) {
+                alert('Please enter your name and select your grade level!');
+                return;
+            }
+            gameState.playerName = name;
+            gameState.playerGrade = grade;
+            gameState.playerSection = section;
+            document.getElementById('playerName').textContent = name;
+            document.getElementById('playerGrade').textContent = grade;
+            document.getElementById('playerSectionDisplay').textContent = section ? "Section: " + section : "";
+            document.getElementById('landingPage').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'block';
+            mascotSpeak("Welcome, "+name+"!");
+        }
+        function resetScores() {
+            if (confirm('Are you sure you want to reset all scores? This cannot be undone.')) {
+                gameState.totalScore = 0;
+                gameState.bestStreak = 0;
+                gameState.gamesPlayed = 0;
+                gameState.streak = 0;
+                gameState.badges = [];
+                localStorage.removeItem('totalScore');
+                localStorage.removeItem('bestStreak');
+                localStorage.removeItem('gamesPlayed');
+                localStorage.removeItem('badges');
+                updateStats();
+                showBadges();
+                alert('All scores have been reset!');
+            }
+        }
+        function exportScores() {
+            const currentDate = new Date().toLocaleDateString();
+            const currentTime = new Date().toLocaleTimeString();
+            const scoreData = {
+                studentName: gameState.playerName,
+                gradeLevel: gameState.playerGrade,
+                section: gameState.playerSection,
+                totalScore: gameState.totalScore,
+                bestStreak: gameState.bestStreak,
+                gamesPlayed: gameState.gamesPlayed,
+                currentStreak: gameState.streak,
+                badges: gameState.badges.map(b=>allBadges.find(x=>x.key==b)?.text||b).join("; "),
+                exportDate: currentDate,
+                exportTime: currentTime
+            };
+            const csvContent = `Student Name,Grade Level,Section,Total Score,Best Streak,Games Played,Current Streak,Badges,Export Date,Export Time\n${scoreData.studentName},${scoreData.gradeLevel},${scoreData.section},${scoreData.totalScore},${scoreData.bestStreak},${scoreData.gamesPlayed},${scoreData.currentStreak},"${scoreData.badges}",${scoreData.exportDate},${scoreData.exportTime}`;
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const textarea = document.createElement('textarea');
+            textarea.value = `Talk to Learn - Score Report\n\nStudent: ${scoreData.studentName}\nGrade: ${scoreData.gradeLevel}\nSection: ${scoreData.section}\nTotal Score: ${scoreData.totalScore}\nBest Streak: ${scoreData.bestStreak}\nGames Played: ${scoreData.gamesPlayed}\nCurrent Streak: ${scoreData.currentStreak}\nBadges: ${scoreData.badges}\nExported: ${scoreData.exportDate} at ${scoreData.exportTime}\n\nFrancisco P. Felix Memorial National High School\nSpecial Program in Foreign Language-Korean`;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                alert('Score report copied to clipboard! You can paste it into any document or email.');
+            } catch (err) {
+                alert('Unable to copy automatically. Please manually copy the score data from the text area that appeared.');
+            }
+            document.body.removeChild(textarea);
+        }
+        function updateStats() {
+            document.getElementById('totalScore').textContent = gameState.totalScore;
+            document.getElementById('streak').textContent = gameState.streak;
+            document.getElementById('bestStreak').textContent = gameState.bestStreak;
+            document.getElementById('gamesPlayed').textContent = gameState.gamesPlayed;
+        }
+        function saveStats() {
+            localStorage.setItem('bestStreak', gameState.bestStreak);
+            localStorage.setItem('totalScore', gameState.totalScore);
+            localStorage.setItem('gamesPlayed', gameState.gamesPlayed);
+            localStorage.setItem('badges', JSON.stringify(gameState.badges));
+        }
+        function selectGameMode(mode) {
+            document.querySelectorAll('.mode-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            event.target.closest('.mode-card').classList.add('active');
+            gameState.mode = mode;
+            document.getElementById('gameArea').classList.add('active');
+            document.getElementById('startBtn').style.display = 'inline-block';
+            document.getElementById('pronounceControls').style.display = 'none';
+            document.getElementById('roleplayCard').style.display = 'none';
+            switch(mode) {
+                case 'quiz':
+                    document.getElementById('questionText').textContent = 'Ready for Translation Quiz? Match Korean phrases with their English meanings!';
+                    break;
+                case 'listening':
+                    document.getElementById('questionText').textContent = 'Ready for Listening Challenge? Listen carefully and choose the correct meaning!';
+                    break;
+                case 'speed':
+                    document.getElementById('questionText').textContent = 'Ready for Speed Round? Answer as many as you can in 15 seconds!';
+                    break;
+                case 'roleplay':
+                    document.getElementById('questionText').textContent = 'Role Play! Choose the best response in each conversation.';
+                    break;
+            }
+        }
+        function startGame() {
+            gameState.currentQuestion = 0;
+            gameState.score = 0;
+            gameState.streak = 0;
+            document.getElementById('pronounceControls').style.display = 'none';
+            document.getElementById('roleplayCard').style.display = 'none';
+            document.getElementById('startBtn').style.display = 'none';
+            document.getElementById('resultCard').style.display = 'none';
+            if (gameState.mode === 'speed') {
+                gameState.timeLeft = 15;
+                startTimer();
+            }
+            if (gameState.mode === 'roleplay') {
+                gameState.questions = [...scenarios].sort(() => Math.random() - 0.5);
+            } else {
+                gameState.questions = [...phrases].sort(() => Math.random() - 0.5);
+            }
+            nextQuestion();
+        }
+        function nextQuestion() {
+            document.getElementById('pronounceControls').style.display = 'none';
+            document.getElementById('roleplayCard').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('resultCard').style.display = 'none';
+            if (gameState.currentQuestion >= gameState.questions.length) {
+                endGame();
+                return;
+            }
+            const progress = ((gameState.currentQuestion + 1) / gameState.questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            switch(gameState.mode) {
+                case 'quiz':
+                    showQuizQuestion(gameState.questions[gameState.currentQuestion]);
+                    break;
+                case 'listening':
+                    showListeningQuestion(gameState.questions[gameState.currentQuestion]);
+                    break;
+                case 'speed':
+                    showSpeedQuestion(gameState.questions[gameState.currentQuestion]);
+                    break;
+                case 'roleplay':
+                    showRolePlayScenario(gameState.questions[gameState.currentQuestion]);
+                    break;
+            }
+        }
+        function showQuizQuestion(phrase) {
+            document.getElementById('questionText').textContent = 'What does this Korean phrase mean?';
+            document.getElementById('koreanDisplay').textContent = phrase.korean;
+            document.getElementById('speakerBtn').style.display = 'inline-flex';
+            document.getElementById('pronounceControls').style.display = 'block';
+            gameState.currentPhrase = phrase; // Set the current phrase for audio
+            const options = generateOptions(phrase, 'english');
+            displayOptions(options, phrase.english);
+        }
+        function showListeningQuestion(phrase) {
+            document.getElementById('questionText').textContent = 'Listen to the audio and choose the correct meaning:';
+            document.getElementById('koreanDisplay').textContent = '🔊 Click to listen';
+            document.getElementById('speakerBtn').style.display = 'inline-flex';
+            document.getElementById('pronounceControls').style.display = 'block';
+            gameState.currentPhrase = phrase; // Set the current phrase for audio
+            const options = generateOptions(phrase, 'english');
+            displayOptions(options, phrase.english);
+            setTimeout(() => playCurrentAudio(), 500);
+        }
+        function showSpeedQuestion(phrase) {
+            document.getElementById('questionText').textContent = `Speed Round - Question ${gameState.currentQuestion + 1}`;
+            document.getElementById('koreanDisplay').textContent = phrase.korean;
+            document.getElementById('speakerBtn').style.display = 'none';
+            document.getElementById('pronounceControls').style.display = 'none';
+            gameState.currentPhrase = phrase; // Set the current phrase for audio
+            const options = generateOptions(phrase, 'english');
+            displayOptions(options, phrase.english);
+        }
+        function showRolePlayScenario(scenario) {
+            document.getElementById('questionText').textContent = "Scenario:";
+            document.getElementById('koreanDisplay').textContent = '';
+            document.getElementById('optionsGrid').innerHTML = '';
+            document.getElementById('roleplayCard').style.display = 'block';
+            document.getElementById('roleplayQuestion').textContent = scenario.situation;
+            const container = document.getElementById('roleplayOptions');
+            container.innerHTML = '';
+            scenario.options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'roleplay-option-btn';
+                btn.textContent = option;
+                btn.onclick = () => selectRolePlay(option, scenario.correct, btn);
+                container.appendChild(btn);
+            });
+            gameState.currentPhrase = null; // Roleplay doesn't use audio
+        }
+        function selectRolePlay(selected, correct, btn) {
+            const allBtns = document.querySelectorAll('.roleplay-option-btn');
+            allBtns.forEach(b=>b.style.pointerEvents="none");
+            if (selected === correct) {
+                btn.classList.add('correct');
+                mascotSpeak("Great choice!");
+                unlockBadge('roleplayWin');
+                gameState.score += 10;
+                gameState.streak++;
+                gameState.totalScore += 10;
+                if(gameState.streak>gameState.bestStreak) gameState.bestStreak = gameState.streak;
+                showResult(true, 'Correct Response! 🎉', `+10 points! Streak: ${gameState.streak}`);
+            } else {
+                btn.classList.add('incorrect');
+                allBtns.forEach(b=>{
+                    if(b.textContent===correct) b.classList.add('correct');
+                });
+                gameState.streak = 0;
+                mascotSpeak("Try again next time!");
+                showResult(false, 'Not quite!', `Correct answer: ${correct}`);
+                btn.classList.add('shake');
+            }
+            updateStats();
+            saveStats();
+            setTimeout(() => {
+                gameState.currentQuestion++;
+                document.getElementById('nextBtn').style.display = 'inline-block';
+            }, 1800);
+        }
+        function generateOptions(correctPhrase, type) {
+            const options = [correctPhrase[type]];
+            const otherPhrases = phrases.filter(p => p !== correctPhrase);
+            while (options.length < 4 && otherPhrases.length > 0) {
+                const randomIndex = Math.floor(Math.random() * otherPhrases.length);
+                const randomPhrase = otherPhrases.splice(randomIndex, 1)[0];
+                if (!options.includes(randomPhrase[type])) {
+                    options.push(randomPhrase[type]);
+                }
+            }
+            return options.sort(() => Math.random() - 0.5);
+        }
+        function displayOptions(options, correctAnswer) {
+            const optionsGrid = document.getElementById('optionsGrid');
+            optionsGrid.innerHTML = '';
+            options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = option;
+                button.onclick = () => selectAnswer(option, correctAnswer, button);
+                optionsGrid.appendChild(button);
+            });
+        }
+        function selectAnswer(selected, correct, buttonElement) {
+            const allButtons = document.querySelectorAll('.option-btn');
+            allButtons.forEach(btn => btn.style.pointerEvents = 'none');
+            if (selected === correct) {
+                buttonElement.classList.add('correct');
+                mascotSpeak("Correct!");
+                gameState.score += 10;
+                gameState.streak++;
+                gameState.totalScore += 10;
+                if (gameState.streak > gameState.bestStreak) {
+                    gameState.bestStreak = gameState.streak;
+                }
+                if(gameState.streak==5) unlockBadge('5Streak');
+                if(gameState.totalScore>=100) unlockBadge('100Score');
+                showResult(true, 'Correct! 🎉', `+10 points! Streak: ${gameState.streak}`);
+            } else {
+                buttonElement.classList.add('incorrect');
+                allButtons.forEach(btn => {
+                    if (btn.textContent === correct) {
+                        btn.classList.add('correct');
+                    }
+                });
+                gameState.streak = 0;
+                mascotSpeak("Oops! Try again!");
+                showResult(false, 'Incorrect 😔', `The correct answer was: ${correct}`);
+                buttonElement.classList.add('shake');
+            }
+            updateStats();
+            saveStats();
+            setTimeout(() => {
+                gameState.currentQuestion++;
+                if (gameState.mode === 'speed' && gameState.timeLeft > 0) {
+                    nextQuestion();
+                } else {
+                    document.getElementById('nextBtn').style.display = 'inline-block';
+                }
+            }, 1800);
+        }
+        function showResult(isCorrect, title, message) {
+            const resultCard = document.getElementById('resultCard');
+            resultCard.innerHTML = `
+                <div class="result-icon">${isCorrect ? '🎉' : '😔'}</div>
+                <div class="result-text">${title}</div>
+                <div>${message}</div>
+            `;
+            resultCard.style.display = 'block';
+        }
+        function startTimer() {
+            const timerElement = document.getElementById('timer');
+            gameState.timer = setInterval(() => {
+                gameState.timeLeft--;
+                timerElement.textContent = `Time: ${gameState.timeLeft}s`;
+                if (gameState.timeLeft <= 10) {
+                    timerElement.classList.add('warning');
+                }
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timer);
+                    endGame();
+                }
+            }, 1000);
+        }
+        function endGame() {
+            if (gameState.timer) {
+                clearInterval(gameState.timer);
+            }
+            gameState.gamesPlayed++;
+            saveStats();
+            updateStats();
+            unlockBadge('firstGame');
+            const resultCard = document.getElementById('resultCard');
+            const accuracy = Math.round((gameState.score / (gameState.questions.length * 10)) * 100);
+            resultCard.innerHTML = `
+                <div class="result-icon">🏆</div>
+                <div class="result-text">Game Complete!</div>
+                <div>Final Score: ${gameState.score} points</div>
+                <div>Accuracy: ${accuracy}%</div>
+                <div>Best Streak: ${gameState.bestStreak}</div>
+            `;
+            resultCard.style.display = 'block';
+            document.getElementById('playAgainBtn').style.display = 'inline-block';
+            document.getElementById('nextBtn').style.display = 'none';
+            mascotSpeak("Well done!");
+            showConfetti();
+        }
+        function playAgain() {
+            document.getElementById('playAgainBtn').style.display = 'none';
+            document.getElementById('timer').textContent = '';
+            document.getElementById('timer').classList.remove('warning');
+            startGame();
+        }
+
+        // --- Play Audio Button Integration ---
+        function playCurrentAudio() {
+            if (!gameState.currentPhrase || !gameState.currentPhrase.audioFile) return;
+            const speakerBtn = document.getElementById('speakerBtn');
+            speakerBtn.style.transform = 'scale(1.2)';
+            speakerBtn.style.background = '#5a67d8';
+            // Play the corresponding audio file for the current phrase
+            const audio = new Audio(gameState.currentPhrase.audioFile);
+            audio.play().catch(e => console.log('Audio playback failed:', e));
+            mascotSpeak("Listen to the correct pronunciation!");
+            setTimeout(() => {
+                speakerBtn.style.transform = '';
+                speakerBtn.style.background = '#667eea';
+            }, 800);
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key >= '1' && e.key <= '4') {
+                const buttons = document.querySelectorAll('.option-btn');
+                const index = parseInt(e.key) - 1;
+                if (buttons[index] && buttons[index].style.pointerEvents !== 'none') {
+                    buttons[index].click();
+                }
+            } else if (e.key === ' ') {
+                e.preventDefault();
+                playCurrentAudio();
+            }
+        });
+    </script>
+</body>
+</html>
